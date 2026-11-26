@@ -3,11 +3,22 @@ import App from './App'
 import Food from './Food'
 import Statistics from './StatisticsPage'
 import './food.css'
+import './redesign.css'
+const modules = [
+  {id:'pain',label:'Bolesti a léky'},
+  {id:'food',label:'Jídelníček'},
+  {id:'statistics',label:'Suroviny'}
+]
 export default function Root(){
   const [tab,setTab]=useState('pain')
-  return <><div className="module-switch" aria-label="Část aplikace" style={{display:'grid',gridTemplateColumns:'repeat(3,minmax(0,1fr))'}}>
-    <button className={tab==='pain'?'selected':''} aria-pressed={tab==='pain'} onClick={()=>setTab('pain')}>Bolesti a léky</button>
-    <button className={tab==='food'?'selected':''} aria-pressed={tab==='food'} onClick={()=>setTab('food')}>Jídelníček</button>
-    <button className={tab==='statistics'?'selected':''} aria-pressed={tab==='statistics'} onClick={()=>setTab('statistics')}>Food Tracker</button>
-  </div><div hidden={tab!=='pain'}><App visible={tab==='pain'}/></div><div hidden={tab!=='food'}><Food/></div>{tab==='statistics'&&<Statistics/>}</>
+  return <div className="pain-tracker-ui">
+    <a className="skip-content" href="#workspace">Přejít k obsahu</a>
+    <header className="app-brand"><span className="brand-name">Pain Tracker</span><span className="brand-description">Osobní deník</span></header>
+    <div className="module-switch" role="group" aria-label="Hlavní části aplikace">{modules.map(module=><button key={module.id} type="button" className={tab===module.id?'selected':''} aria-pressed={tab===module.id} onClick={()=>setTab(module.id)}>{module.label}</button>)}</div>
+    <div id="workspace" tabIndex={-1}>
+      <div hidden={tab!=='pain'}><App visible={tab==='pain'}/></div>
+      <div hidden={tab!=='food'}><Food/></div>
+      {tab==='statistics'&&<Statistics/>}
+    </div>
+  </div>
 }
