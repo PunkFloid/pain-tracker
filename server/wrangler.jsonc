@@ -16,4 +16,6 @@
     },
   ],
   "observability": { "enabled": false },
+  // Required by `wrangler preview`, which Cloudflare Workers Builds runs for non-production branches.
+  "previews": {},
 }
