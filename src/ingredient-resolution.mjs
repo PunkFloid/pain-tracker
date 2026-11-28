@@ -5,29 +5,49 @@ import { readAiIngredientCache, selectAiIngredientFallback } from './ai-ingredie
 function composition(item, rules, cache) {
   const rule = rules.items[ingredientKey(item.name)]
   if (rule?.mode === 'off') return { source: 'off', inputs: [] }
-  if (rule?.mode === 'manual') return { source: 'manual', inputs: rule.names.map(name => ({ name, amount: '' })) }
+  if (rule?.mode === 'manual')
+    return { source: 'manual', inputs: rule.names.map(name => ({ name, amount: '' })) }
   if (item.ingredients?.length) return { source: 'pdf', inputs: item.ingredients }
   const automatic = automaticIngredients(item.name)
-  if (automatic.length) return { source: 'automatic', inputs: automatic.map(name => ({ name, amount: '' })) }
+  if (automatic.length)
+    return { source: 'automatic', inputs: automatic.map(name => ({ name, amount: '' })) }
   const proposal = selectAiIngredientFallback(item, rules, cache)
-  return proposal ? { source: 'ai', inputs: proposal.ingredients.map(i => ({ name:i.name, amount:'' })) } : { source: 'automatic', inputs: [] }
+  return proposal
+    ? { source: 'ai', inputs: proposal.ingredients.map(i => ({ name: i.name, amount: '' })) }
+    : { source: 'automatic', inputs: [] }
 }
 
 export function resolveIngredients(item, rules = { version: 1, items: {} }, aiCache) {
-  const warnings = [], leaves = new Map()
+  const warnings = [],
+    leaves = new Map()
   let cache = aiCache
   if (!cache) {
-    try { cache = readAiIngredientCache() } catch { cache = {version:1,items:{}}; warnings.push('AI úložiště nelze načíst; používají se jen ostatní zdroje složení.') }
+    try {
+      cache = readAiIngredientCache()
+    } catch {
+      cache = { version: 1, items: {} }
+      warnings.push('AI úložiště nelze načíst; používají se jen ostatní zdroje složení.')
+    }
   }
   const root = composition(item, rules, cache)
   let visited = 0
   function visit(node, path, ancestors, inferred, depth) {
-    if (++visited > 1000) { if (!warnings.includes('node-limit')) warnings.push('node-limit'); return }
+    if (++visited > 1000) {
+      if (!warnings.includes('node-limit')) warnings.push('node-limit')
+      return
+    }
     const key = ingredientKey(node.name)
-    if (ancestors.has(key)) { warnings.push('cycle: ' + [...path, node.name].join(' → ')); return }
-    if (depth > 12) { warnings.push('depth-limit: ' + node.name); return }
+    if (ancestors.has(key)) {
+      warnings.push('cycle: ' + [...path, node.name].join(' → '))
+      return
+    }
+    if (depth > 12) {
+      warnings.push('depth-limit: ' + node.name)
+      return
+    }
     const current = depth === 0 ? root : composition(node, rules, cache)
-    const chain = [...path, node.name], next = new Set([...ancestors, key])
+    const chain = [...path, node.name],
+      next = new Set([...ancestors, key])
     const derived = inferred || current.source === 'automatic' || current.source === 'ai'
     for (const input of current.inputs) {
       if (visited > 1000) break
@@ -37,7 +57,7 @@ export function resolveIngredients(item, rules = { version: 1, items: {} }, aiCa
         continue
       }
       const direct = canonicalIngredient(input.name)
-      const name = direct?.matched ? direct.name : generalIngredient(input.name) ?? input.name
+      const name = direct?.matched ? direct.name : (generalIngredient(input.name) ?? input.name)
       const canonical = canonicalIngredient(name)
       if (!canonical) continue
       const evidence = derived ? 'inferred' : current.source === 'manual' ? 'manual' : 'source'
@@ -53,18 +73,36 @@ export function resolveIngredients(item, rules = { version: 1, items: {} }, aiCa
           existing.originName = input.name
         }
       } else {
-        leaves.set(canonical.id, { name: canonical.name, amount: depth === 0 ? input.amount ?? '' : '', originName: input.name, originFood: item.name, ingredientSource: current.source, ingredientId: canonical.id, evidence, provenancePaths: [provenance] })
+        leaves.set(canonical.id, {
+          name: canonical.name,
+          amount: depth === 0 ? (input.amount ?? '') : '',
+          originName: input.name,
+          originFood: item.name,
+          ingredientSource: current.source,
+          ingredientId: canonical.id,
+          evidence,
+          provenancePaths: [provenance],
+        })
       }
     }
   }
   visit(item, [], new Set(), false, 0)
   const ingredients = [...leaves.values()]
-  return { source: root.source, completeness: ingredients.length ? 'partial' : 'unknown', ingredients, originalIngredients: (item.ingredients ?? []).map(ingredient => ({ ...ingredient })), warnings }
+  return {
+    source: root.source,
+    completeness: ingredients.length ? 'partial' : 'unknown',
+    ingredients,
+    originalIngredients: (item.ingredients ?? []).map(ingredient => ({ ...ingredient })),
+    warnings,
+  }
 }
 
 export function ingredientSlots(slots, rules) {
-  return slots.map(slot => ({ ...slot, items: slot.items.map(item => {
-    const resolved = resolveIngredients(item, rules)
-    return { ...item, ingredients: resolved.ingredients }
-  }) }))
+  return slots.map(slot => ({
+    ...slot,
+    items: slot.items.map(item => {
+      const resolved = resolveIngredients(item, rules)
+      return { ...item, ingredients: resolved.ingredients }
+    }),
+  }))
 }

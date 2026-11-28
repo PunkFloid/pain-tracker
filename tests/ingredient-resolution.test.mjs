@@ -2,8 +2,16 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { resolveIngredients, ingredientSlots } from '../src/ingredient-resolution.mjs'
 import { writeIngredientRule, readIngredientRules } from '../src/ingredient-rules.mjs'
-const item = { name: 'Kaše', amount: '200 g', kcal: 200, ingredients: [{ name: 'mléko', amount: '50 ml' }] }
-const manual = { version: 1, items: { 'kaše': { mode: 'manual', names: ['Brambory', 'Mléko bez laktózy'] } } }
+const item = {
+  name: 'Kaše',
+  amount: '200 g',
+  kcal: 200,
+  ingredients: [{ name: 'mléko', amount: '50 ml' }],
+}
+const manual = {
+  version: 1,
+  items: { kaše: { mode: 'manual', names: ['Brambory', 'Mléko bez laktózy'] } },
+}
 test('manual composition overrides PDF without mutating imported data', () => {
   const before = JSON.stringify(item)
   const result = resolveIngredients(item, manual)

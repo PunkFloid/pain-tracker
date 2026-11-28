@@ -16,13 +16,21 @@ test('explicit lactose and gluten variants remain separate', () => {
   assert.notEqual(canonicalIngredient('Bezlepková mouka').id, canonicalIngredient('Mouka').id)
 })
 test('whole dishes and unknown branded products are not guessed from substrings', () => {
-  for (const name of ['Bramborová kaše s mlékem', 'Sýrová omáčka', 'Mléko značky XYZ', 'Máslo arašídové']) {
+  for (const name of [
+    'Bramborová kaše s mlékem',
+    'Sýrová omáčka',
+    'Mléko značky XYZ',
+    'Máslo arašídové',
+  ]) {
     assert.equal(canonicalIngredient(name).matched, false)
   }
 })
 test('unknown names normalize whitespace, case and Unicode without destructive accent folding', () => {
   assert.equal(canonicalIngredient('  BIO   sirup ').id, canonicalIngredient('bio sirup').id)
-  assert.equal(canonicalIngredient('Neznámá přísada').id, canonicalIngredient('Neznámá přísada'.normalize('NFD')).id)
+  assert.equal(
+    canonicalIngredient('Neznámá přísada').id,
+    canonicalIngredient('Neznámá přísada'.normalize('NFD')).id,
+  )
   assert.notEqual(canonicalIngredient('máta').id, canonicalIngredient('mata').id)
   assert.equal(canonicalIngredient('   '), null)
   assert.throws(() => canonicalIngredient(null), TypeError)

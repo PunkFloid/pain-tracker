@@ -1,9 +1,12 @@
 const KEY = 'pain-tracker-ingredient-evidence'
-export function readIncludeInferred(storage = typeof localStorage === 'undefined' ? undefined : localStorage) {
+export function readIncludeInferred(
+  storage = typeof localStorage === 'undefined' ? undefined : localStorage,
+) {
   const raw = storage?.getItem(KEY) ?? null
   if (raw === null) return true
   const data = JSON.parse(raw)
-  if (data?.version !== 1 || typeof data.includeInferred !== 'boolean') throw new Error('Neplatné nastavení původu surovin.')
+  if (data?.version !== 1 || typeof data.includeInferred !== 'boolean')
+    throw new Error('Neplatné nastavení původu surovin.')
   return data.includeInferred
 }
 export function writeIncludeInferred(value, storage = localStorage) {
@@ -12,5 +15,11 @@ export function writeIncludeInferred(value, storage = localStorage) {
 }
 export function filterIngredientEvidence(slots, includeInferred = true) {
   if (includeInferred) return slots
-  return slots.map(slot => ({ ...slot, items: slot.items.map(item => ({ ...item, ingredients: item.ingredients.filter(i => i.evidence === 'manual' || i.evidence === 'source') })) }))
+  return slots.map(slot => ({
+    ...slot,
+    items: slot.items.map(item => ({
+      ...item,
+      ingredients: item.ingredients.filter(i => i.evidence === 'manual' || i.evidence === 'source'),
+    })),
+  }))
 }
