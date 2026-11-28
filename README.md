@@ -14,7 +14,7 @@ Port 5180. Test na domácí Wi-Fi: `npm run dev -- --host 0.0.0.0`.
 ```sh
 npm run build
 npm run lint
-node --test tests/food-parser.test.mjs
+npm test
 ```
 
 Před spuštěním a sestavením skript stáhne přes HTTPS připnutou verzi PDF.js 5.4.394 a licenci do ignorované složky public/pdfjs. Veřejný web pak knihovnu i worker poskytuje ze stejné adresy jako aplikaci. Prohlížeč neposílá importované PDF na server. První spuštění/sestavení vyžaduje internet a dostupnost CDN jsDelivr.
