@@ -49,9 +49,8 @@ Testy v tests/ai-worker.test.mjs používají falešného poskytovatele a jsou z
 
 ## Cloudflare Workers Builds
 
-Konfigurace Workeru je v `server/wrangler.jsonc`, ale Workers Builds běží z kořene repozitáře (Root directory `/`). Oba příkazy proto musí odkazovat na konfiguraci explicitně:
+Konfigurace Workeru je v `server/wrangler.jsonc`, ale Workers Builds běží z kořene repozitáře (Root directory `/`). Produkční příkaz proto odkazuje na konfiguraci explicitně:
 
 - Production → Deploy command: `npx wrangler deploy --config server/wrangler.jsonc`
-- Previews Base → Preview command: `npx wrangler preview --config server/wrangler.jsonc`
 
-`wrangler preview` navíc vyžaduje v konfiguraci blok `"previews": {}` (může být prázdný).
+Náhledové buildy (Previews Base → Builds for Preview branches) jsou vypnuté. Cloudflare v listopadu 2026 ignoroval uložený Preview command a spouštěl `npx wrangler preview` bez `--config`, takže každý build mimo `main` selhal. Blok `"previews": {}` v konfiguraci zůstává pro případné opětovné zapnutí.
