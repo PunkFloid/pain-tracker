@@ -6,12 +6,16 @@
   "vars": {
     "AI_ENABLED": "true",
     "GROQ_FREE_TIER_CONFIRMED": "true",
-    "ALLOWED_ORIGIN": "https://punkfloid.github.io"
+    "ALLOWED_ORIGIN": "https://punkfloid.github.io",
   },
-  "ratelimits": [{
-    "name": "RATE_LIMITER",
-    "namespace_id": "1794916801",
-    "simple": {"limit": 10, "period": 60}
-  }],
-  "observability": {"enabled": false}
+  "ratelimits": [
+    {
+      "name": "RATE_LIMITER",
+      "namespace_id": "1794916801",
+      "simple": { "limit": 10, "period": 60 },
+    },
+  ],
+  "observability": { "enabled": false },
+  // Required by `wrangler preview`, which Cloudflare Workers Builds runs for non-production branches.
+  "previews": {},
 }

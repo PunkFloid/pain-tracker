@@ -7,9 +7,19 @@ export function canonicalReviewId(ingredientId) {
 function targetFor(id) {
   if (!id.startsWith('ingredient|')) return null
   let key
-  try { key = JSON.parse(id.slice('ingredient|'.length)) } catch { return null }
+  try {
+    key = JSON.parse(id.slice('ingredient|'.length))
+  } catch {
+    return null
+  }
   if (!Array.isArray(key)) return null
-  if (key.length === 3 && key[0] === 'ingredient' && key[1] === 1 && typeof key[2] === 'string' && key[2]) {
+  if (
+    key.length === 3 &&
+    key[0] === 'ingredient' &&
+    key[1] === 1 &&
+    typeof key[2] === 'string' &&
+    key[2]
+  ) {
     if (key[2].startsWith('ingredient:raw:')) {
       const ingredient = canonicalIngredient(key[2].slice('ingredient:raw:'.length))
       return ingredient ? canonicalReviewId(ingredient.id) : id
@@ -48,13 +58,21 @@ export function previewIngredientReviewMigration(reviews) {
       conflicts.push({ target, reason: conflict ? 'status' : 'note-length', entries })
       continue
     }
-    const updatedAt = entries.map(e => e.review.updatedAt).sort().at(-1) ?? ''
+    const updatedAt =
+      entries
+        .map(e => e.review.updatedAt)
+        .sort()
+        .at(-1) ?? ''
     const entry = { note, updatedAt }
     if (statuses.length) entry.status = statuses[0]
-    const changed = entries.map(e => e.review.statusChangedAt).filter(Boolean).sort()
+    const changed = entries
+      .map(e => e.review.statusChangedAt)
+      .filter(Boolean)
+      .sort()
     if (changed.length) entry.statusChangedAt = changed.at(-1)
     const accepted = entries.flatMap(e => e.review.acceptedPainIds ?? [])
-    if (entries.some(e => e.review.acceptedPainIds !== undefined)) entry.acceptedPainIds = [...new Set(accepted)].sort()
+    if (entries.some(e => e.review.acceptedPainIds !== undefined))
+      entry.acceptedPainIds = [...new Set(accepted)].sort()
     items[target] = entry
   }
   return { version: 1, reviews: { version: 1, items }, original, aliases, conflicts }
