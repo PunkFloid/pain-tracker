@@ -46,3 +46,12 @@ Testy v tests/ai-worker.test.mjs používají falešného poskytovatele a jsou z
 - https://console.groq.com/docs/structured-outputs
 - https://console.groq.com/docs/your-data
 - https://developers.cloudflare.com/workers/platform/pricing/
+
+## Cloudflare Workers Builds
+
+Konfigurace Workeru je v `server/wrangler.jsonc`, ale Workers Builds běží z kořene repozitáře (Root directory `/`). Oba příkazy proto musí odkazovat na konfiguraci explicitně:
+
+- Production → Deploy command: `npx wrangler deploy --config server/wrangler.jsonc`
+- Previews Base → Preview command: `npx wrangler preview --config server/wrangler.jsonc`
+
+`wrangler preview` navíc vyžaduje v konfiguraci blok `"previews": {}` (může být prázdný).
