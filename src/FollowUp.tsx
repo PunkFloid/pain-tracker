@@ -4,7 +4,6 @@ import type { Pain } from './db'
 import { loadFollowUp, foodFollowUp } from './follow-up-store'
 import { readFoodReviews, writeFoodReview, parseDeferred, episodeIds } from './food-review.mjs'
 import type { FoodStatus, FoodReview, FoodReviews } from './food-review.mjs'
-import './food-tracker.css'
 type Sort = 'name' | 'count' | 'episodes'
 const groups: [FoodStatus, string][] = [
   ['watch', 'Sleduji'],

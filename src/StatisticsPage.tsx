@@ -6,7 +6,6 @@ import ReviewMigration from './ReviewMigration'
 import FoodContext from './FoodContext'
 import IngredientEvidence from './IngredientEvidence'
 import AiFoodAssistant from './AiFoodAssistant'
-import './compact.css'
 export default function StatisticsPage() {
   const [revision, setRevision] = useState(0)
   const refresh = () => setRevision(n => n + 1)

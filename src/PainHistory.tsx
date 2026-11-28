@@ -1,7 +1,6 @@
 import type { Data, Pain, Medication } from './db'
 import EpisodeFoods from './EpisodeFoods'
 import { medicationsForPain } from './pain-medication.mjs'
-import './history.css'
 export type HistoryEntry = { kind: 'pain'; item: Pain } | { kind: 'med'; item: Medication }
 type Props = {
   data: Data

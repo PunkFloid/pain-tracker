@@ -5,7 +5,6 @@ import type { Data, Pain, Medication } from './db'
 import DailyCheck from './DailyCheck'
 import PainHistory from './PainHistory'
 import ExportData from './ExportData'
-import './App.css'
 const drugs = [
   'Ibalgin RapidCaps',
   'Panadol Extra Rapide',
@@ -100,9 +99,7 @@ export default function App({ visible = true }: { visible?: boolean }) {
   return (
     <div className="app">
       <header>
-        <h1>
-          Pain Tracker<span>•</span>
-        </h1>
+        <h1>Bolesti a léky</h1>
       </header>
       {error && (
         <p role="alert" className="alert">

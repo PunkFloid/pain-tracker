@@ -92,7 +92,7 @@ export default function FoodSuggestions({
   const card = (s: NamedProposal) => (
     <article
       key={s.id}
-      style={{ borderTop: '1px solid #304152', padding: '12px 0', overflowWrap: 'anywhere' }}
+      style={{ borderTop: '1px solid var(--border)', padding: '12px 0', overflowWrap: 'anywhere' }}
     >
       <h3>
         {s.name}

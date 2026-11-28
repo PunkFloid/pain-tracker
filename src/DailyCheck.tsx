@@ -4,7 +4,6 @@ import type { MealSlot } from './food-parser.mjs'
 import { assessCheck, checkModes, localDay } from './day-check-logic.mjs'
 import type { DayCheckRecord, HeadacheChoice, FoodChoice } from './day-check-logic.mjs'
 import { readCheck, readFoodForChecks, saveCheck } from './day-check-store'
-import './DailyCheck.css'
 const labels: Record<string, string> = {
   unconfirmed: 'Bez záznamu',
   'confirmed-free': 'Bez bolesti',

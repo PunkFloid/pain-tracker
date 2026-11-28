@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import type { NamingRule } from './naming-rules.mjs'
 import { readNamingRules, writeNamingRule, deleteNamingRule } from './naming-store'
-import './compact.css'
 export default function NamingRules() {
   const [rules, setRules] = useState<NamingRule[]>([]),
     [source, setSource] = useState(''),
